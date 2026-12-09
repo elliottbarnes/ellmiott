@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-eb-mode="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,18 +11,27 @@
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
   <script type="module" src="./custom-training.js"></script>
+  <link rel="stylesheet" href="portfolio-system.css">
 </head>
-<body>
+<body class="eb-page">
   <a class="skip-link" href="#lab">Skip to the experiment</a>
-  <header class="masthead wrap">
-    <a class="brand" href="./" aria-label="Ellmiott home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>ellmiott</span></a>
-    <nav aria-label="Main navigation"><a href="#lab">The lab</a><a href="#attention">Attention</a><a href="#train-your-own">Train your own</a><a class="source-link" href="https://github.com/elliottbarnes/ellmiott">Source <span aria-hidden="true">↗</span></a></nav>
+  <header class="eb-mast">
+    <div class="eb-identity">
+      <a href="https://elliottbarnes.ca/#ellmiott" aria-label="Elliott Barnes portfolio, ellmiott project"><span class="eb-mark" aria-hidden="true">EB</span>Portfolio</a>
+      <span class="eb-name">ellmiott</span>
+    </div>
+    <nav aria-label="Project links">
+      <a href="#lab">Lab</a>
+      <a href="#attention">Attention</a>
+      <a href="#train-your-own">Train</a>
+      <a href="https://github.com/elliottbarnes/ellmiott">Source <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
 
   <main class="wrap">
     <section class="intro" aria-labelledby="page-title">
-      <div><p class="eyebrow"><span class="blue-square" aria-hidden="true"></span> A language model, taken apart</p><h1 id="page-title">Inside the <em>next token.</em></h1><p class="intro-description">Build a small GPT. Follow a prediction through the numbers.<br>Every prediction below comes from real model weights.</p></div>
-      <div class="intro-note"><span class="note-number">01—06</span><p>Six experiments.<br>One open notebook.</p><a href="#field-notes">Start exploring <span aria-hidden="true">↓</span></a></div>
+      <div><h1 class="eb-title" id="page-title">Inside the <em>next token.</em></h1><p class="intro-description">Choose a checkpoint and enter a prompt. Inspect the probabilities and attention behind the model’s next prediction.</p></div>
+      <div class="intro-note"><a href="#field-notes">Read the six experiments <span aria-hidden="true">↓</span></a></div>
     </section>
 
     <section class="model-strip" aria-label="Model checkpoint">

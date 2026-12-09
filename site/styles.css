@@ -1,14 +1,14 @@
 @charset "UTF-8";
 :root {
-  --paper:#f6f5ef;
+  --paper:var(--eb-paper);
   --white:#fffefa;
-  --ink:#242622;
-  --muted:#686b64;
-  --line:#dcded5;
+  --ink:var(--eb-ink);
+  --muted:var(--eb-muted);
+  --line:var(--eb-rule);
   --blue:#2252db;
   --blue-dark:#143cae;
   --blue-wash:#edf1fe;
-  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --mono:var(--eb-mono);
   --serif:Georgia,"Times New Roman",serif;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--ink);
@@ -1542,11 +1542,15 @@ input[type=range] {
     margin-top:45px
   }
   .attention-layout,.training-layout {
-    grid-template-columns:1fr;
+    grid-template-columns:minmax(0,1fr);
     gap:22px
   }
   .margin-note {
     display:none
+  }
+  .attention-toolbar {
+    flex-wrap:wrap;
+    gap:12px;
   }
   .attention-visual {
     padding:20px 16px
