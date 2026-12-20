@@ -2,7 +2,9 @@
 
 ## In the browser
 
-Open [Train your own](https://elliottbarnes.github.io/ellmiott/#train-your-own), choose a UTF-8 `.txt` file or paste text, and inspect the vocabulary. Start with **Use practice text** to learn the controls. Select 100, 500, or 2,000 updates and press **Train my model**. Training is genuine backpropagation through a causal transformer; the displayed losses are measured, not simulated.
+Press **Train my model** to start with a short harbour verse. Compare the two continuations of “the fog ” with the same seed and temperature. The samples come from the actual weights at step zero and as training progresses. Select **Use my model** to inspect the next character. [Open the trainer](https://elliottbarnes.github.io/ellmiott/#train-your-own)
+
+Choose **My own text** for a blank draft or load a UTF-8 file under **Files and training settings**. You can also change the random seed and step count here. The verse defaults to 150 steps. **Lighthouse commands** defaults to 300 steps and connects your checkpoint to the agent. For example, `night 0>+` teaches the model to predict the switch-on command when the light is off at night. Change the examples and compare the resulting model with the original in the agent section.
 
 The browser creates new random weights for each run. It uses one layer, four heads, 32 embedding channels, a 32-character context, batch size 4, and Adam at 0.003. TensorFlow.js 4.22.0 supplies CPU automatic differentiation in a dedicated worker. It is loaded from this site, without a third-party CDN. Inference uses Ellmiott's separate plain-JavaScript engine.
 
