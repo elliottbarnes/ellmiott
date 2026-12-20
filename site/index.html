@@ -5,92 +5,166 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f5ef">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'">
-  <meta name="description" content="A small GPT with an open notebook. Generate text, inspect attention, and follow six experiments with a real language model trained from scratch.">
-  <title>Ellmiott — Inside the next token</title>
+  <meta name="description" content="Train a tiny GPT in your browser, compare predictions and give an agent a lighthouse switch.">
+  <title>Ellmiott — Train your own tiny GPT</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
   <script type="module" src="./custom-training.js"></script>
+  <script type="module" src="./agent.js"></script>
   <link rel="stylesheet" href="portfolio-system.css">
 </head>
 <body class="eb-page">
-  <a class="skip-link" href="#lab">Skip to the experiment</a>
+  <a class="skip-link" href="#train-your-own">Skip to training</a>
   <header class="eb-mast">
     <div class="eb-identity">
       <a href="https://elliottbarnes.ca/#ellmiott" aria-label="Elliott Barnes portfolio, ellmiott project"><span class="eb-mark" aria-hidden="true">EB</span>Portfolio</a>
-      <span class="eb-name">ellmiott</span>
+      <span class="eb-name"><img class="eb-stamp" src="stamp.png" alt="" width="26" height="26">ellmiott</span>
     </div>
     <nav aria-label="Project links">
-      <a href="#lab">Lab</a>
-      <a href="#attention">Attention</a>
       <a href="#train-your-own">Train</a>
+      <a href="#lab">Predict</a>
+      <a href="#agent">Agent</a>
+      <a href="#attention">Attention</a>
       <a href="https://github.com/elliottbarnes/ellmiott">Source <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main class="wrap">
-    <section class="intro" aria-labelledby="page-title">
-      <div><h1 class="eb-title" id="page-title">Inside the <em>next token.</em></h1><p class="intro-description">Choose a checkpoint and enter a prompt. Inspect the probabilities and attention behind the model’s next prediction.</p></div>
-      <div class="intro-note"><a href="#field-notes">Read the six experiments <span aria-hidden="true">↓</span></a></div>
+    <section id="train-your-own" class="custom-training section-anchor" aria-labelledby="page-title">
+      <div class="intro">
+        <div>
+          <h1 class="eb-title" id="page-title">Train your own <em>tiny GPT.</em></h1>
+          <p class="intro-description">Edit the text and train on your device. Each guess helps the model learn which character comes next.</p>
+        </div>
+        <a class="text-link" href="#lab">Try a trained model ↓</a>
+      </div>
+      <noscript><p>This lab needs JavaScript. You can also <a href="https://github.com/elliottbarnes/ellmiott/tree/main/docs">read the six lessons</a>.</p></noscript>
+      <div class="custom-grid">
+        <div class="custom-inputs">
+          <div class="label-row">
+            <label for="custom-text">Training text</label>
+            <select id="custom-example" aria-label="Choose a starting text">
+              <option value="story">Harbour verse</option>
+              <option value="beacon">Lighthouse commands</option>
+              <option value="blank">My own text</option>
+            </select>
+          </div>
+          <textarea id="custom-text" rows="6" maxlength="400000" spellcheck="false" placeholder="Paste at least 400 characters or open a text file below." aria-describedby="custom-stats custom-data-help"></textarea>
+          <p id="custom-stats" class="footnote" role="status"></p>
+          <p id="custom-data-help" class="footnote">Edit this example or paste your own writing. The verse repeats to make patterns easier to learn.</p>
+          <div class="custom-actions">
+            <button id="custom-start" type="button" class="primary-button">Train my model <span aria-hidden="true">→</span></button>
+            <button id="custom-stop" type="button" class="secondary-button" hidden>Stop &amp; keep weights</button>
+            <span id="run-size"></span>
+          </div>
+          <details id="training-options">
+            <summary>Files and training settings</summary>
+            <label for="custom-file">Open plain text · UTF-8, up to 1 MB</label>
+            <input id="custom-file" type="file" accept=".txt,text/plain">
+            <div class="custom-settings">
+              <label for="custom-steps">Training steps<select id="custom-steps"><option value="100">100</option><option value="150" selected>150</option><option value="300">300</option><option value="500">500</option><option value="2000">2,000</option></select></label>
+              <label for="custom-seed">Random seed<input id="custom-seed" type="number" min="0" max="4294967295" step="1" value="42" required></label>
+            </div>
+            <label for="custom-import">Reopen weights · ellmiott JSON, up to 10 MB</label>
+            <input id="custom-import" type="file" accept=".json,application/json">
+            <p class="footnote">Each run starts fresh. Save your weights before leaving. They can retain parts of your writing.</p>
+          </details>
+        </div>
+        <div class="custom-results">
+          <canvas class="harbour" id="training-scene" width="160" height="44" aria-hidden="true"></canvas>
+          <div class="result-copy">
+            <h2 id="sample-heading">What comes next?</h2>
+            <p class="sample-prompt"><span>Prompt</span> <code id="sample-context"></code></p>
+            <div id="samples" hidden>
+              <p><span>Before</span> <samp id="sample-before"></samp></p>
+              <p><span>Now</span> <samp id="sample-after"></samp></p>
+            </div>
+            <progress id="custom-progress" max="150" value="0" aria-label="Training progress"></progress>
+            <p id="custom-status" role="status">Train to compare two endings with the same prompt and random seed.</p>
+            <div id="checkpoint-actions" class="custom-actions" hidden>
+              <button id="custom-use" type="button" class="primary-button" disabled>Use my model →</button>
+              <button id="custom-download" type="button" class="secondary-button" disabled>Download weights</button>
+              <a id="try-agent" class="text-link" href="#agent" hidden>Run my agent ↓</a>
+            </div>
+            <details>
+              <summary>Vocabulary and loss</summary>
+              <p class="footnote">Each character is a token. The model trains on the first 90% and checks its predictions on the last 10%. Lower loss means better predictions on that sample. Repeated lines can make this easy.</p>
+              <p id="custom-vocab" class="custom-vocab"></p>
+              <div class="custom-losses"><div>Training<strong id="custom-train-loss">—</strong></div><div>Validation<strong id="custom-validation-loss">—</strong></div></div>
+              <div id="custom-history-scroll" class="custom-history-scroll" tabindex="0" role="region" aria-label="Training measurement history"><table><caption>Loss in nats per character</caption><thead><tr><th scope="col">Step</th><th scope="col">Train</th><th scope="col">Validation</th></tr></thead><tbody id="custom-history"></tbody></table></div>
+            </details>
+          </div>
+        </div>
+      </div>
     </section>
 
+    <section id="lab" class="lab section-anchor" aria-labelledby="lab-title" tabindex="-1">
+      <h2 id="lab-title">Predict the next character.</h2>
+      <p class="intro-description">Inference uses the model’s learned weights to make a prediction. Try one step to add a character, or generate a whole passage.</p>
     <section class="model-strip" aria-label="Model checkpoint">
       <div class="model-identity"><span id="status-dot" class="status-dot loading" aria-hidden="true"></span><span id="model-status" role="status">Loading the model…</span><span id="model-size" class="model-size">Small enough to inspect.</span></div>
       <div class="checkpoint-picker" role="group" aria-label="Choose training checkpoint"><button type="button" data-checkpoint="initial" aria-pressed="false" disabled>Untrained</button><button type="button" data-checkpoint="early" aria-pressed="false" disabled>Early</button><button type="button" data-checkpoint="trained" aria-pressed="true" disabled>Trained</button><button type="button" data-checkpoint="custom" aria-pressed="false" disabled>Your model</button></div>
     </section>
     <div id="error-banner" class="error-banner" role="alert" hidden><span id="error-message"></span><button type="button" id="retry-button">Try again</button></div>
-    <noscript><p class="error-banner">This lab needs JavaScript to run its local model. You can still read all six lessons in the <a href="https://github.com/elliottbarnes/ellmiott/tree/main/docs">source repository</a>.</p></noscript>
-
-    <section id="lab" class="lab section-anchor" aria-labelledby="lab-title">
-      <div class="section-heading"><div><span class="section-index">01 / EXPERIMENT</span><h2 id="lab-title">A little context. A new possibility.</h2></div><span class="local-badge"><span aria-hidden="true">↳</span> Runs in your browser</span></div>
       <div class="workbench">
         <div class="composer">
           <div class="label-row"><label for="prompt">Give it a starting point</label><span id="context-count" class="mono">7 characters</span></div>
           <textarea id="prompt" rows="4" spellcheck="false" autocomplete="off" aria-describedby="prompt-help" disabled>ROMEO:
 </textarea>
           <div class="prompt-footer"><p id="prompt-help">A character is a token. The model predicts what follows.</p><button type="button" id="inspect-button" class="text-button" disabled>Inspect <span aria-hidden="true">↗</span></button></div>
+          <details class="sampling"><summary>Sampling settings</summary>
           <div class="settings">
             <div class="temperature-setting"><div class="label-row"><label for="temperature">Temperature</label><output id="temperature-value" for="temperature">0.80</output></div><input type="range" id="temperature" min="0.1" max="2" step="0.05" value="0.8" disabled><div class="range-labels"><span>More predictable</span><span>More surprising</span></div></div>
             <div class="small-setting"><label for="top-k">Top-k <span class="muted">/ candidates</span></label><select id="top-k" disabled><option value="0">All characters</option><option value="5">Top 5</option><option value="10">Top 10</option><option value="20">Top 20</option></select></div>
             <div class="small-setting seed-setting"><label for="seed">Random seed</label><input type="number" id="seed" value="42" min="0" max="4294967295" step="1" disabled></div>
-          </div>
+          </div></details>
           <div class="generation-actions"><button id="generate-button" type="button" class="primary-button" disabled><span>Generate</span><span aria-hidden="true">→</span></button><button id="stop-button" type="button" class="secondary-button" hidden>Stop</button><button id="step-button" type="button" class="secondary-button" title="Sample one character with the selected seed, add it to the prompt, and inspect the next prediction" aria-describedby="step-help" disabled>Step one <span aria-hidden="true">+</span></button><label class="length-control" for="generation-length"><select id="generation-length" aria-label="Number of characters to generate" disabled><option value="32">32 characters</option><option value="80" selected>80 characters</option><option value="160">160 characters</option></select></label></div>
-          <p id="step-help" class="footnote">Each step samples with the selected seed; a full continuation advances the random generator.</p>
-          <div class="generation-output"><div class="label-row"><span class="micro-label">CONTINUATION</span><span id="generation-status" class="micro-label" aria-live="polite">READY WHEN YOU ARE</span></div><div id="generated-text" class="generated-text empty" aria-label="Generated continuation">One character at a time. See where it goes.</div></div>
+          <p id="step-help" class="footnote">Step one restarts the random sequence. Generate advances it with every character.</p>
+          <div class="generation-output"><div class="label-row"><span class="micro-label">CONTINUATION</span><span id="generation-status" class="micro-label" aria-live="polite">READY WHEN YOU ARE</span></div><div id="generated-text" class="generated-text empty" aria-label="Generated continuation">Your continuation will appear here.</div></div>
         </div>
-        <div class="prediction-panel" aria-labelledby="prediction-title"><div class="label-row"><span class="micro-label">THE NEXT CHARACTER</span><span id="distribution-mode" class="micro-label">T = 0.80</span></div><h3 id="prediction-title">What might come next?</h3><p class="panel-description">A prediction is a distribution of possibilities. Sampling picks one.</p><div id="probabilities" class="probabilities" aria-label="Top next-character probabilities"><p class="loading-copy">Loading real model weights…</p></div><div class="prediction-summary"><div><span class="micro-label">MOST LIKELY</span><strong id="most-likely">—</strong></div><div><span class="micro-label">UNCERTAINTY</span><strong id="entropy">—</strong></div></div><p class="footnote">Probabilities include your temperature and top-k settings. Higher uncertainty means more possible next characters.</p></div>
+        <div class="prediction-panel" aria-labelledby="prediction-title"><div class="label-row"><span class="micro-label">THE NEXT CHARACTER</span><span id="distribution-mode" class="micro-label">T = 0.80</span></div><h3 id="prediction-title">What might come next?</h3><p class="panel-description">Each bar shows the chance of picking that character.</p><div id="probabilities" class="probabilities" aria-label="Top next-character probabilities"><p class="loading-copy">Loading real model weights…</p></div><div class="prediction-summary"><div><span class="micro-label">MOST LIKELY</span><strong id="most-likely">—</strong></div><div><span class="micro-label">UNCERTAINTY</span><strong id="entropy">—</strong></div></div><p class="footnote">Probabilities include your temperature and top-k settings. Higher uncertainty means more possible next characters.</p></div>
       </div>
-      <div class="token-explorer"><div class="token-heading"><div><span class="micro-label">TEXT → TOKENS → NUMBERS</span><h3>There’s a vector behind every character.</h3></div><span id="token-notice" class="footnote">Select a token to inspect its embedding.</span></div><div id="tokens" class="tokens" role="group" aria-label="Input tokens"><span class="loading-copy">Your input tokens will appear here.</span></div><div class="embedding-details"><span id="embedding-label" class="embedding-label">Token embedding</span><div id="embedding-strip" class="embedding-strip" aria-label="First eight embedding values"></div><span id="embedding-caption" class="footnote">First 8 learned dimensions</span></div></div>
+      <div class="token-explorer"><div class="token-heading"><div><span class="micro-label">TEXT → TOKENS → NUMBERS</span><h3>Explore each token’s embedding.</h3></div><span id="token-notice" class="footnote">Select a token to inspect its embedding.</span></div><div id="tokens" class="tokens" role="group" aria-label="Input tokens"><span class="loading-copy">Your input tokens will appear here.</span></div><div class="embedding-details"><span id="embedding-label" class="embedding-label">Token embedding</span><div id="embedding-strip" class="embedding-strip" aria-label="First eight embedding values"></div><span id="embedding-caption" class="footnote">First 8 learned dimensions</span></div></div>
     </section>
 
-    <section id="attention" class="attention-section section-anchor" aria-labelledby="attention-title"><div class="section-heading"><div><span class="section-index">02 / UNDER THE SURFACE</span><h2 id="attention-title">Which characters get attention?</h2></div><span class="margin-note">The future is off limits. ↙</span></div><div class="attention-layout"><div class="attention-visual"><div class="attention-toolbar"><div class="selector-pair"><label for="layer">Layer<select id="layer" disabled><option value="0">01</option></select></label><label for="head">Head<select id="head" disabled><option value="0">01</option></select></label></div><span class="attention-key"><span>Less</span><i aria-hidden="true"></i><span>More</span></span></div><div class="matrix-wrap"><span class="matrix-axis axis-y">Predicting from ↓</span><div><span class="matrix-axis axis-x">Attending to →</span><canvas id="attention-canvas" width="620" height="360" role="img" aria-label="Causal attention matrix. The earlier characters each token attends to." tabindex="0"></canvas></div></div><p id="attention-summary" class="footnote matrix-summary">Each row distributes one token’s attention across itself and earlier tokens.</p><div id="attention-detail" class="attention-detail" aria-label="Attention weights for selected token"></div></div><aside class="attention-explanation"><span class="micro-label">THE CAUSAL MASK</span><h3>Look back.<br>Never ahead.</h3><p>Each token can attend to the characters before it and to itself. The empty half of this grid is deliberate: the answer cannot leak in from the future.</p><p>Different heads learn different patterns. Choose a token above to see its row; use the arrow keys on the grid to explore.</p><div class="ablation-box"><label class="switch-label" for="disable-head"><input type="checkbox" id="disable-head" disabled><span class="switch" aria-hidden="true"></span><span>Disable this head</span></label><p id="ablation-description">Remove this head’s contribution and inspect how the next-token probabilities change.</p><span id="ablation-status" class="ablation-status" hidden>Head disabled · predictions altered</span></div></aside></div></section>
-
-    <section id="training" class="training-section section-anchor" aria-labelledby="training-title"><div class="section-heading"><div><span class="section-index">03 / LEARNING, MEASURED</span><h2 id="training-title">Practice leaves a trace.</h2></div><a href="https://github.com/elliottbarnes/ellmiott/blob/main/MODEL_CARD.md" class="text-link">Read the model card <span aria-hidden="true">↗</span></a></div><div class="training-layout"><div class="training-chart-panel"><div class="chart-heading"><span class="micro-label">CROSS-ENTROPY LOSS ↓</span><div class="chart-legend"><span><i class="train-line"></i>Train</span><span><i class="validation-line"></i>Validation</span></div></div><div id="training-chart" class="training-chart"><p class="loading-copy">Loading recorded training measurements…</p></div><p class="footnote">Lower loss means better next-character predictions. Validation uses held-out text the model did not train on.</p></div><div class="training-facts"><div class="fact"><span class="micro-label">LEARNABLE PARAMETERS</span><strong id="parameter-count">—</strong><span id="architecture-summary">A decoder-only transformer</span></div><div class="fact"><span class="micro-label">TRAINING STEPS</span><strong id="training-steps">—</strong><span id="training-device">Measured from the actual run</span></div><div class="fact corpus-fact"><span class="micro-label">THE READING MATERIAL</span><a id="corpus-link" href="https://github.com/elliottbarnes/ellmiott/tree/main/data">Loading corpus details…</a><span id="corpus-size">Source and provenance included</span></div></div></div></section>
-
-    <section id="train-your-own" class="custom-training section-anchor" aria-labelledby="custom-title">
-      <div class="section-heading"><div><span class="section-index">YOUR TEXT / YOUR WEIGHTS</span><h2 id="custom-title">Teach it something of your own.</h2></div><span class="margin-note">Learning happens here. ↙</span></div>
-      <p class="custom-intro">Choose plain text, train a small GPT from scratch, then explore its predictions and attention in the lab. Your text stays on this device. No account, API key, or server training.</p>
-      <div class="custom-grid"><div class="custom-inputs">
-        <div class="label-row"><label for="custom-file" class="micro-label">01 / CHOOSE UTF-8 TEXT</label><button id="custom-example" type="button" class="experiment-button">Use practice text</button></div>
-        <input id="custom-file" type="file" accept=".txt,text/plain" aria-describedby="custom-data-help">
-        <label for="custom-text" class="micro-label">OR PASTE YOUR TEXT</label><textarea id="custom-text" rows="7" maxlength="400000" spellcheck="false" placeholder="Your stories, notes, poems, or a small collection of original writing…" aria-describedby="custom-data-help custom-stats"></textarea>
-        <p id="custom-data-help" class="footnote">400–200,000 characters, 2–256 distinct characters. The first 90% trains the model; the last 10% is held out for validation.</p>
-        <p id="custom-stats" class="footnote" role="status"></p><details><summary>Inspect the character vocabulary</summary><p id="custom-vocab" class="custom-vocab"></p></details>
-        <div class="custom-settings"><label for="custom-steps">Training steps<select id="custom-steps"><option value="100">100 · quick experiment</option><option value="500" selected>500 · more practice</option><option value="2000">2,000 · longer run</option></select></label><label for="custom-seed">Seed<input id="custom-seed" type="number" min="0" max="4294967295" step="1" value="42"></label></div>
-        <div class="custom-actions"><button id="custom-start" type="button" class="primary-button">Train my model <span aria-hidden="true">→</span></button><button id="custom-stop" type="button" class="secondary-button" hidden>Stop & keep weights</button></div>
-      </div><div class="custom-results">
-        <span class="micro-label">02 / WATCH IT LEARN</span><h3>From random guesses<br>to familiar patterns.</h3>
-        <p class="panel-description">One transformer layer, four attention heads, 32 embedding dimensions, and a 32-character context. This is smaller than the published Shakespeare model.</p>
-        <progress id="custom-progress" max="500" value="0" aria-label="Training progress"></progress><p id="custom-status" role="status">Choose your text to begin. Keep this tab open while training.</p>
-        <div class="custom-losses"><div><span class="micro-label">TRAIN LOSS</span><strong id="custom-train-loss">—</strong></div><div><span class="micro-label">VALIDATION LOSS</span><strong id="custom-validation-loss">—</strong></div></div>
-        <div id="custom-history-scroll" class="custom-history-scroll" tabindex="0" role="region" aria-label="Training measurement history"><table><caption>Cross-entropy, nats per character · lower is better</caption><thead><tr><th scope="col">Step</th><th scope="col">Train</th><th scope="col">Validation</th></tr></thead><tbody id="custom-history"></tbody></table></div>
-        <div class="custom-actions"><button id="custom-use" type="button" class="primary-button" disabled>Use my model</button><button id="custom-download" type="button" class="secondary-button" disabled>Download weights</button></div>
-        <label for="custom-import" class="micro-label">OR REOPEN A MODEL · ELLMIOTT JSON, UP TO 10 MB</label><input id="custom-import" type="file" accept=".json,application/json">
-      </div></div>
-      <div class="custom-footer"><p>Training uses your CPU and may take several minutes. Each run starts fresh. Download weights before leaving; nothing is saved automatically. Weights can memorize training text, so treat the exported file as private if your text is private.</p><p>This learns text patterns, not reliable answers about your documents. Small or repeated datasets can give deceptively low validation loss. For larger local runs, follow the <a class="text-link" href="https://github.com/elliottbarnes/ellmiott/blob/main/docs/custom-data.md">Python custom-data guide ↗</a>.</p></div>
+    <section id="agent" class="agent section-anchor" aria-labelledby="agent-title">
+      <h2 id="agent-title">Give the model a switch.</h2>
+      <p class="intro-description">An agent observes, chooses an action and checks the result. Keep this lighthouse on at night and off by day.</p>
+      <div class="agent-grid">
+        <div class="agent-scene">
+          <canvas class="harbour" id="beacon-scene" width="160" height="44" aria-hidden="true"></canvas>
+          <div class="agent-controls">
+            <label for="time-of-day">Scene</label>
+            <select id="time-of-day"><option value="night">Night</option><option value="day">Day</option></select>
+            <span id="lamp-state">Light off</span>
+          </div>
+          <div class="agent-controls">
+            <button id="run-agent" class="primary-button" type="button">Run agent →</button>
+            <label><input type="checkbox" id="allow-tool" checked> Allow switch</label>
+          </div>
+        </div>
+        <div class="agent-output">
+          <h3>What the harness does</h3>
+          <p>The harness sends a reading to the model and runs the switch if allowed. It stops after three predictions at most.</p>
+          <p id="agent-model">This GPT trained on four lighthouse examples.</p>
+          <label id="agent-choice" hidden><input id="use-reference" type="checkbox"> Compare with the original model</label>
+          <div role="status" id="agent-result">Run it once. Then turn off access and try again.</div>
+          <details>
+            <summary>See the four examples</summary>
+            <pre id="beacon-examples"></pre>
+            <p>0 means off and 1 means on. The model predicts + for on, - for off or a period to stop.</p>
+            <button type="button" class="text-button" id="train-beacon">Train this agent ↑</button>
+          </details>
+        </div>
+      </div>
     </section>
 
-    <section id="field-notes" class="notes-section section-anchor" aria-labelledby="notes-title"><div class="section-heading"><div><span class="section-index">04 / FIELD NOTES</span><h2 id="notes-title">Learn by changing something.</h2></div><a class="text-link course-link" href="https://github.com/elliottbarnes/ellmiott/blob/main/docs/README.md">The full six-lesson course <span aria-hidden="true">↗</span></a></div><div id="experiment-notice" class="experiment-notice" role="status" hidden></div><div class="lesson-grid">
+    <section id="attention" class="attention-section section-anchor" aria-labelledby="attention-title"><div class="section-heading"><div><span class="section-index">ATTENTION</span><h2 id="attention-title">Which characters get attention?</h2></div><span class="margin-note">The future is off limits. ↙</span></div><div class="attention-layout"><div class="attention-visual"><div class="attention-toolbar"><div class="selector-pair"><label for="layer">Layer<select id="layer" disabled><option value="0">01</option></select></label><label for="head">Head<select id="head" disabled><option value="0">01</option></select></label></div><span class="attention-key"><span>Less</span><i aria-hidden="true"></i><span>More</span></span></div><div class="matrix-wrap"><span class="matrix-axis axis-y">Predicting from ↓</span><div><span class="matrix-axis axis-x">Attending to →</span><canvas id="attention-canvas" width="620" height="360" role="img" aria-label="Causal attention matrix. The earlier characters each token attends to." tabindex="0"></canvas></div></div><p id="attention-summary" class="footnote matrix-summary">Each row distributes one token’s attention across itself and earlier tokens.</p><div id="attention-detail" class="attention-detail" aria-label="Attention weights for selected token"></div></div><aside class="attention-explanation"><span class="micro-label">THE CAUSAL MASK</span><h3>Look back.<br>Never ahead.</h3><p>Each token can attend to the characters before it and to itself. The empty half of this grid is deliberate: the answer cannot leak in from the future.</p><p>Different heads learn different patterns. Choose a token above to see its row; use the arrow keys on the grid to explore.</p><div class="ablation-box"><label class="switch-label" for="disable-head"><input type="checkbox" id="disable-head" disabled><span class="switch" aria-hidden="true"></span><span>Disable this head</span></label><p id="ablation-description">Remove this head’s contribution and inspect how the next-token probabilities change.</p><span id="ablation-status" class="ablation-status" hidden>Head disabled · predictions altered</span></div></aside></div></section>
+
+    <section id="training" class="training-section section-anchor" aria-labelledby="training-title"><div class="section-heading"><div><span class="section-index">TRAINING HISTORY</span><h2 id="training-title">How did the loss change?</h2></div><a href="https://github.com/elliottbarnes/ellmiott/blob/main/MODEL_CARD.md" class="text-link">Read the model card <span aria-hidden="true">↗</span></a></div><div class="training-layout"><div class="training-chart-panel"><div class="chart-heading"><span class="micro-label">CROSS-ENTROPY LOSS ↓</span><div class="chart-legend"><span><i class="train-line"></i>Train</span><span><i class="validation-line"></i>Validation</span></div></div><div id="training-chart" class="training-chart"><p class="loading-copy">Loading recorded training measurements…</p></div><p class="footnote">Lower loss means better next-character predictions. Validation uses held-out text the model did not train on.</p></div><div class="training-facts"><div class="fact"><span class="micro-label">LEARNABLE PARAMETERS</span><strong id="parameter-count">—</strong><span id="architecture-summary">A decoder-only transformer</span></div><div class="fact"><span class="micro-label">TRAINING STEPS</span><strong id="training-steps">—</strong><span id="training-device">Measured from the actual run</span></div><div class="fact corpus-fact"><span class="micro-label">THE READING MATERIAL</span><a id="corpus-link" href="https://github.com/elliottbarnes/ellmiott/tree/main/data">Loading corpus details…</a><span id="corpus-size">Source and provenance included</span></div></div></div></section>
+
+    <section id="field-notes" class="notes-section section-anchor" aria-labelledby="notes-title"><div class="section-heading"><div><span class="section-index">FIELD NOTES</span><h2 id="notes-title">Learn by changing something.</h2></div><a class="text-link course-link" href="https://github.com/elliottbarnes/ellmiott/blob/main/docs/README.md">The full six-lesson course <span aria-hidden="true">↗</span></a></div><div id="experiment-notice" class="experiment-notice" role="status" hidden></div><div class="lesson-grid">
       <article class="lesson"><span class="lesson-number">01</span><h3>Letters become tokens.</h3><p>Start with “The ”. Select each character and compare its learned vector of numbers.</p><div><button type="button" class="experiment-button" data-experiment="tokens">Try it <span aria-hidden="true">↗</span></button><a data-lesson="1" href="https://github.com/elliottbarnes/ellmiott/tree/main/docs">Read the lesson</a></div></article>
       <article class="lesson"><span class="lesson-number">02</span><h3>Where letters live.</h3><p>Inspect both e’s in “letter”. The same character shares a learned vector, even in different positions.</p><div><button type="button" class="experiment-button" data-experiment="embeddings">Try it <span aria-hidden="true">↗</span></button><a data-lesson="2" href="https://github.com/elliottbarnes/ellmiott/tree/main/docs">Read the lesson</a></div></article>
       <article class="lesson"><span class="lesson-number">03</span><h3>Context changes everything.</h3><p>Try “The ”, then “The king ”. Watch how the same space leads to a different next character.</p><div><button type="button" class="experiment-button" data-experiment="context">Try it <span aria-hidden="true">↗</span></button><a data-lesson="3" href="https://github.com/elliottbarnes/ellmiott/tree/main/docs">Read the lesson</a></div></article>
@@ -101,6 +175,6 @@
 
     <aside class="limits-note"><span class="note-asterisk" aria-hidden="true">✳</span><div><h2>A small model, with honest limits.</h2><p>This is an educational character-level language model. It learns patterns in its training text and often produces nonsense. It is not trained to answer questions or give reliable advice. Your prompts stay in this browser; generation runs locally.</p></div><a href="https://github.com/elliottbarnes/ellmiott/blob/main/README.md">Build it yourself <span aria-hidden="true">↗</span></a></aside>
   </main>
-  <footer class="footer wrap"><a class="brand" href="./">ellmiott</a><p>Small enough to build. Open enough to understand.</p><a href="https://github.com/elliottbarnes/ellmiott">Code, lessons & weights <span aria-hidden="true">↗</span></a></footer>
+  <footer class="footer wrap"><a class="brand" href="./">ellmiott</a><p>Training and inference run on your device.</p><a href="https://github.com/elliottbarnes/ellmiott">Code, lessons & weights <span aria-hidden="true">↗</span></a></footer>
 </body>
 </html>

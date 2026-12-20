@@ -9,7 +9,7 @@ for (const checkpoint of manifest.checkpoints) {
   if (content.length !== checkpoint.bytes || createHash('sha256').update(content).digest('hex') !== checkpoint.sha256)
     throw new Error(`Checkpoint provenance mismatch: ${checkpoint.id}`);
 }
-const allowed = new Set(['.html','.css','.js','.json','.svg','.txt']);
+const allowed = new Set(['.html','.css','.js','.json','.svg','.png','.txt']);
 const files = [];
 async function walk(dir) {
   for (const entry of await readdir(dir, {withFileTypes:true})) {

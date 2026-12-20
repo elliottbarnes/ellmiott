@@ -84,6 +84,10 @@ The transformer architecture and GPT training objective build on established res
 
 ## Train on your own text
 
-The live lab now includes **[Train your own](https://elliottbarnes.github.io/ellmiott/#train-your-own)**: paste or choose UTF-8 text, watch real CPU training loss, stop and keep weights, then inspect your model in the same playground. Download and reopen custom checkpoints, or import weights from a longer local Python run. Text stays on your device; weights are not saved automatically.
+Start with the editable harbour verse, paste your own text, or open a text file. Press **Train my model** to compare what the same prompt produces before and after training. **Use my model** opens the prediction lab with that prompt. Download weights to keep a run. [Training guide](docs/custom-data.md)
 
-See the [custom-data guide](docs/custom-data.md) for limits, architecture, privacy, and Python commands. Browser training starts a smaller model from scratch; it is an experiment in learning text patterns, not document Q&A.
+## Try the lighthouse agent
+
+Run the agent at night, disable **Allow switch**, and run it again. Compare the model’s prediction with the action the harness allowed. Each run begins with the light in the wrong state. The demo uses a separate GPT trained on four observation and command pairs. [Open the agent](https://elliottbarnes.github.io/ellmiott/#agent)
+
+Choose **Lighthouse commands** to edit its training data and train your own version. The harness reads one predicted character at a time, allows only the simulated light switch, and stops after three predictions. This example demonstrates a closed loop over four known situations. Rebuild the bundled weights with `node scripts/train-beacon.mjs`.

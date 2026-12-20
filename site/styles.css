@@ -1779,30 +1779,109 @@ input[type=range] {
   }
 }
 
-/* The custom-data notebook uses the lab's ivory and electric-blue palette. */
-.custom-training { border-top:1px solid var(--line); padding:62px 0; }
-.custom-intro { max-width:760px; color:var(--muted); line-height:1.7; margin-bottom:30px; }
-.custom-grid { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); background:var(--white); }
-.custom-inputs,.custom-results { min-width:0; padding:30px; }
-.custom-results { border-left:1px solid var(--line); background:var(--blue-wash); }
-.custom-inputs > label,.custom-results > label { display:block; margin:20px 0 10px; }
-.custom-training input[type=file] { display:block; max-width:100%; width:100%; font-size:13px; padding:12px 0; }
-.custom-training input::file-selector-button { background:var(--white); color:var(--ink); border:1px solid var(--line); padding:9px 12px; border-radius:4px; margin-right:10px; cursor:pointer; }
-.custom-training textarea { width:100%; resize:vertical; min-height:160px; border:1px solid var(--line); background:var(--paper); color:var(--ink); padding:15px; font:14px/1.6 var(--mono); border-radius:4px; }
-.custom-vocab { overflow-wrap:anywhere; font:13px/1.8 var(--mono); max-height:120px; overflow:auto; }
-.custom-training summary { cursor:pointer; font-size:13px; }
-.custom-settings { display:flex; gap:18px; margin:24px 0; }
-.custom-settings label { display:flex; flex-direction:column; gap:9px; font-size:13px; min-width:0; }
-.custom-settings input,.custom-settings select { width:100%; min-width:0; padding:10px; border:1px solid var(--line); background:var(--white); border-radius:4px; }
-.custom-settings label:first-child { flex:2; }.custom-settings label:last-child { flex:1; }
-.custom-actions { display:flex; gap:10px; flex-wrap:wrap; margin:22px 0; }
-.custom-results h3 { font:32px/1.15 var(--serif); margin:18px 0; }
-.custom-results progress { width:100%; height:8px; accent-color:var(--blue); margin-top:15px; }
-#custom-status { font-size:13px; line-height:1.6; min-height:42px; }
-.custom-losses { display:flex; gap:40px; margin:22px 0; }.custom-losses strong { display:block; font:30px/1.5 var(--mono); }
-.custom-history-scroll { max-height:150px; overflow:auto; border-block:1px solid #c4cdeb; }
-.custom-history-scroll table { width:100%; font:12px/1.6 var(--mono); border-collapse:collapse; text-align:left; }
-.custom-history-scroll caption { text-align:left; padding:10px 0; font:11px/1.5 var(--mono); }
-.custom-history-scroll th,.custom-history-scroll td { padding:5px 8px; }.custom-history-scroll th { background:var(--blue-wash); position:sticky; top:0; }
-.custom-footer { display:grid; grid-template-columns:1fr 1fr; gap:30px; color:var(--muted); font-size:12px; line-height:1.7; margin-top:15px; }
-@media(max-width:760px) { .custom-grid,.custom-footer { grid-template-columns:1fr; }.custom-results { border-left:0; border-top:1px solid var(--line); }.custom-inputs,.custom-results { padding:22px; }.custom-footer { gap:0; }.checkpoint-picker { flex-wrap:wrap; }.custom-training { padding:40px 0; } }
+/* Training and tool use share a harbour view and the same two-column work area. */
+.custom-training, .agent { padding-bottom: clamp(2rem, 5vw, 4rem); }
+.intro { padding-block: clamp(2rem, 4vw, 3.6rem) 1.8rem; gap: 1rem; }
+.intro h1 { margin-bottom: .8rem; }
+.intro .text-link { flex: none; }
+.intro-description { font-size: 1rem; line-height: 1.5; }
+.lab > h2, .agent > h2 { font: 400 clamp(2rem, 3.6vw, 3.4rem)/1.1 var(--eb-display); margin: 0 0 .75rem; }
+.lab > p, .agent > p { margin-bottom: 1.5rem; }
+.custom-grid, .agent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--white);
+  overflow: hidden;
+}
+.custom-inputs, .result-copy, .agent-scene, .agent-output { padding: clamp(1.15rem, 2.4vw, 2rem); min-width: 0; }
+.custom-results, .agent-scene { background: #ffe4cf; }
+.custom-results { min-width: 0; }
+.harbour { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.custom-inputs .label-row, .agent-controls, .custom-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.custom-inputs .label-row { justify-content: space-between; margin-bottom: .875rem; }
+.custom-inputs .label-row label { font-size: 1.1rem; font-weight: 600; }
+.custom-inputs select, .agent-controls select, .custom-settings input {
+  padding: .6rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #888b86;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: .45rem;
+  font-size: .9rem;
+}
+.custom-training textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 10.5rem;
+  border: 1px solid #a4a59c;
+  background: var(--paper);
+  color: var(--ink);
+  padding: .875rem;
+  border-radius: .55rem;
+  font: .95rem/1.55 var(--mono);
+}
+.custom-training .footnote, #run-size, .agent-output p, #custom-status, .agent-output li { font-size: .9rem; line-height: 1.5; }
+.custom-training .footnote { margin: .65rem 0 0; }
+#custom-stats { font: .78rem/1.4 var(--mono); color: var(--muted); }
+.custom-actions { margin: 1.1rem 0; }
+.custom-actions button, .agent-controls button { min-height: 44px; border-radius: .55rem; font-size: .95rem; }
+.custom-training input[type=file] { display: block; max-width: 100%; font-size: .85rem; padding: .65rem 0; }
+.custom-training input::file-selector-button { background: var(--white); border: 1px solid var(--line); padding: .65rem; border-radius: .3rem; }
+.custom-training details, .agent details { font-size: .9rem; }
+.custom-training summary, .agent summary, .sampling summary {
+  cursor: pointer;
+  padding-block: .8rem;
+  font-weight: 550;
+  font-size: .9rem;
+}
+.custom-settings { display: flex; gap: 1rem; margin-block: .825rem; }
+.custom-settings label { display: grid; gap: .5rem; min-width: 0; }
+.custom-settings input { width: 100%; }
+.custom-vocab { overflow-wrap: anywhere; font: .85rem/1.7 var(--mono); max-height: 7rem; overflow: auto; }
+.result-copy { padding-top: 1.35rem; }
+.result-copy h2, .agent-output h3 { font: 400 clamp(1.6rem, 2.3vw, 2.2rem)/1.1 var(--eb-display); margin: 0 0 .8rem; letter-spacing: -.035em; }
+.sample-prompt, #samples p { display: flex; align-items: baseline; gap: .8rem; margin: .65rem 0; }
+.sample-prompt span, #samples span { flex: 0 0 3.5rem; font-size: .85rem; }
+.sample-prompt code, #samples samp, #agent-result code { overflow-wrap: anywhere; white-space: pre-wrap; font: .95rem/1.55 var(--mono); }
+.sample-prompt code { background: #fff8eb; padding: .12rem .4rem; border-radius: .25rem; }
+#custom-progress { width: 100%; height: .75rem; accent-color: var(--blue); margin: .7rem 0; }
+#custom-status { margin: 0; }
+.custom-losses { display: flex; gap: 1.2rem; margin: 1rem 0; }
+.custom-losses strong { display: block; font: 1.4rem/1.5 var(--mono); }
+.custom-history-scroll { max-height: 10rem; overflow: auto; }
+.custom-history-scroll table { width: 100%; font: .8rem/1.6 var(--mono); text-align: left; }
+.custom-history-scroll caption { text-align: left; padding: .6rem 0; }
+.custom-history-scroll th { background: #ffe4cf; position: sticky; top: 0; }
+.agent { padding-top: 3rem; }
+.agent-scene { padding: 0 0 1rem; }
+.agent-controls { margin: 1rem clamp(1rem, 2.4vw, 2rem); }
+.agent-controls label { display: flex; align-items: center; gap: .35rem; min-height: 44px; }
+.agent-controls input { width: 1.15rem; height: 1.15rem; accent-color: var(--blue); }
+#lamp-state { margin-left: auto; font: .88rem var(--mono); }
+#agent-result { border-left: 3px solid var(--eb-link); padding-left: .875rem; line-height: 1.5; }
+#agent-result ol { padding-left: 1.25rem; margin-block: .6rem; }
+#agent-model { color: var(--muted); }
+.checkpoint-picker { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .intro { align-items: flex-start; flex-direction: column; padding-bottom: 1.35rem; }
+  .custom-grid, .agent-grid { grid-template-columns: minmax(0, 1fr); }
+  .custom-training textarea, .custom-training select, .custom-training input { font-size: 1rem; }
+  .custom-training textarea { height: 9rem; min-height: 7rem; }
+  .custom-inputs .label-row { gap: .5rem; }
+  .agent { padding-top: 2rem; }
+  .agent-controls { gap: .45rem; }
+  .eb-mast nav { font-size: .85rem; }
+}
+.intro .text-link, #try-agent { font-size: .95rem; color: var(--eb-link); text-decoration: underline; text-underline-offset: .22em; }
+.agent-controls label, #agent-choice { font-size: .95rem; }
+#agent-choice:not([hidden]) { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+#custom-stop { scroll-margin-top: 1rem; }

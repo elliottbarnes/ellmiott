@@ -86,7 +86,7 @@ function loadCheckpoint(id) {
   els['error-banner'].hidden = true;
   els['model-status'].textContent = `Loading ${id === 'initial' ? 'untrained' : id} weights…`;
   els['status-dot'].className = 'status-dot loading';
-  clearContinuation('One character at a time. See where it goes.');
+  clearContinuation('Your continuation will appear here.');
   if (state.manifest) renderTrainingChart(state.manifest.history,state.manifest.checkpoints);
   syncControls();
   state.loadRequest = id === 'custom' ? post('load-custom', {checkpoint:customCheckpoint}) : post('load', {id});
@@ -340,6 +340,7 @@ function runExperiment(id) {
   if(id==='tokens') { els.prompt.value='The '; message='Experiment 01: select T, h, e, and the space in the token strip. Repeated characters share a token embedding; position embeddings are added separately inside the model.'; }
   if(id==='embeddings') { els.prompt.value='letter'; message='Experiment 02: select the e at positions 2 and 5. Their token embeddings are identical. The model separately adds a position embedding so those two positions can behave differently.'; }
   if(id==='context') { els.prompt.value='The king '; message='Experiment 03: inspect this prompt, then shorten it to “The ”. The final token is still a space, but the surrounding context changes the prediction.'; }
+  if (id === 'temperature') els.temperature.closest('details').open = true;
   if(id==='temperature') { els.prompt.value='ROMEO:\n'; els.temperature.value='0.35'; message='Experiment 06: generate at temperature 0.35. Then raise it to 1.50 and generate again. Keep seed 42 so the change comes from the sampling distribution.'; }
   if(id==='ablation') { els.prompt.value='The king '; els.layer.value='0'; els.head.value='0'; els['disable-head'].checked=true; target='attention'; message='Experiment 04: layer 1, head 1 now contributes zero to the model. Toggle it back on and compare the probabilities above. Its attention weights remain visible for inspection.'; }
   if(id==='learning') { els.prompt.value='ROMEO:\n'; checkpoint='early'; target='training'; message='Experiment 05: the early checkpoint is selected. Compare its validation loss and generated text with Untrained and Trained. The chart records the actual training run.'; }
@@ -378,7 +379,10 @@ els['attention-canvas'].addEventListener('keydown',event=>{
 });
 window.addEventListener('ellmiott:custom-model',event=>{
   customCheckpoint=event.detail.checkpoint;
-  els.prompt.value=customCheckpoint.vocab.slice(0,8).join('');
+  els.prompt.value=event.detail.prompt || customCheckpoint.vocab.slice(0,8).join('');
+  els.temperature.value='0.8';
+  const seed = customCheckpoint.training_run?.seed;
+  els.seed.value = Number.isInteger(seed) && seed >= 0 && seed <= 4294967295 ? String(seed) : '42';
   els['disable-head'].checked=false; els['top-k'].value='0';
   loadCheckpoint('custom');
 });
